@@ -28,6 +28,14 @@ if not DATABASE_URL:
     )
 
 # Create database connection
+# Explicitly use the psycopg2 driver
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg2://",
+        1
+    )
+
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True
