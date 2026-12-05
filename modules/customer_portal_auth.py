@@ -24,12 +24,30 @@ OTP_VALID_MINUTES = 10
 MAX_LOGIN_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
 
-SMTP_HOST = os.getenv("SMTP_HOST")
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USERNAME = os.getenv("SMTP_USERNAME")
-SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
-SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", SMTP_USERNAME or "")
-SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").lower() == "true"
+def get_config_value(key, default=None):
+    value = os.getenv(key)
+
+    if value:
+        return value
+
+    try:
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
+
+SMTP_HOST = get_config_value("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(get_config_value("SMTP_PORT", "465"))
+SMTP_USERNAME = get_config_value("SMTP_USERNAME")
+SMTP_PASSWORD = get_config_value("SMTP_PASSWORD")
+SMTP_FROM_EMAIL = get_config_value(
+    "SMTP_FROM_EMAIL",
+    SMTP_USERNAME or ""
+)
+SMTP_USE_TLS = get_config_value(
+    "SMTP_USE_TLS",
+    "true"
+).lower() == "true"
 
 
 # ---------------------------------------------------------------------
