@@ -1,0 +1,48 @@
+﻿# Python environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Temporary and diagnostic scripts
+check_staff.py
+test_staff_password.py
+test_connection.py
+test_customers.py
+test_overview.py
+test_smtp_connection.py
+reset_admin_password.py
+
+# Backups and old application versions
+*_backup.py
+app_backup.py
+app_final_backup.py
+app_old.py
+app copy.py
+authentication_backup.py
+
+# Excel temporary files
+~$*.xlsx
+
+# Logs and database backups
+*.log
+*.dump
+*.backup
+*.bak
+
+# Local database files
+*.sqlite
+*.db
+
+# Private business and customer datasets
+*.csv
+*.xlsx
+
+# SQL scripts may contain sensitive data or credentials
+SQL SCRIPT.sql
