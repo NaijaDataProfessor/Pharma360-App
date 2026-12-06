@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from dotenv import load_dotenv
 
 # Load local environment variables
@@ -12,7 +13,7 @@ load_dotenv()
 # Get database URL from local .env first
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-# If unavailable, retrieve it from Streamlit Secrets
+# If unavailable, retrieve it from Streamlit Cloud Secrets
 if not DATABASE_URL:
     try:
         DATABASE_URL = st.secrets["DATABASE_URL"]
@@ -27,7 +28,6 @@ if not DATABASE_URL:
         "or Streamlit Cloud Secrets."
     )
 
-# Create database connection
 # Explicitly use the psycopg2 driver
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace(
@@ -36,6 +36,22 @@ if DATABASE_URL.startswith("postgresql://"):
         1
     )
 
+# Detect the database environment
+database_url = make_url(DATABASE_URL)
+database_host = database_url.host or ""
+
+if database_host.lower() in ("localhost", "127.0.0.1", "::1"):
+    # Local PostgreSQL: SSL is not supported by this server
+    DATABASE_URL = database_url.update_query_dict(
+        {"sslmode": "disable"}
+    )
+else:
+    # Production database (Neon): SSL must remain required
+    DATABASE_URL = database_url.update_query_dict(
+        {"sslmode": "require"}
+    )
+
+# Create database connection
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True

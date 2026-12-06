@@ -461,14 +461,19 @@ def render_customer_checkout():
         st.error(f"Unable to load pharmacy collection branches: {exc}")
         return
 
+    
     st.subheader("2. Choose fulfilment")
 
+    # Keep fulfilment selection OUTSIDE the form.
+    # This allows Streamlit to rerun immediately when the customer changes it.
+    fulfilment_method = st.radio(
+        "How would you like to receive your order?",
+        ["Home Delivery", "Pharmacy Collection"],
+        horizontal=True,
+        key="checkout_fulfilment_method",
+    )
+
     with st.form("customer_checkout_form"):
-        fulfilment_method = st.radio(
-            "How would you like to receive your order?",
-            ["Home Delivery", "Pharmacy Collection"],
-            horizontal=True,
-        )
 
         phone = st.text_input(
             "Contact phone number",
@@ -482,10 +487,12 @@ def render_customer_checkout():
         selected_location_name = None
 
         if fulfilment_method == "Home Delivery":
+
             delivery_area = st.text_input(
                 "Delivery area / neighbourhood",
                 placeholder="e.g. Surulere",
             )
+
             delivery_address = st.text_area(
                 "Full delivery address",
                 placeholder=(
@@ -494,10 +501,12 @@ def render_customer_checkout():
             )
 
         else:
+
             if locations:
                 location_labels = {
                     (
-                        f"{location['location_name']} — {location['location_address']}"
+                        f"{location['location_name']} - "
+                        f"{location['location_address']}"
                         if location.get("location_address")
                         else location["location_name"]
                     ): location["location_id"]
@@ -510,9 +519,13 @@ def render_customer_checkout():
                 )
 
                 collection_location_id = location_labels[selected_label]
-                selected_location_name = locations[
-                    list(location_labels.keys()).index(selected_label)
-                ]["location_name"]
+
+                selected_location_name = next(
+                    location["location_name"]
+                    for location in locations
+                    if location["location_id"] == collection_location_id
+                )
+
             else:
                 st.warning(
                     "There are no active pharmacy collection branches configured. "
@@ -525,6 +538,7 @@ def render_customer_checkout():
         )
 
         st.subheader("3. Confirm your order")
+
         st.caption(
             "By submitting, you confirm that the products and quantities are correct. "
             "Prescription products remain subject to pharmacist review."
@@ -538,6 +552,7 @@ def render_customer_checkout():
 
     if not submitted:
         return
+
 
     # Validate customer-entered fulfilment information.
     if not phone.strip():
