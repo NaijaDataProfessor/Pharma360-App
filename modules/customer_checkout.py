@@ -404,7 +404,7 @@ def _render_order_confirmation(order):
 
 def render_customer_checkout():
     """Render the customer checkout page."""
-    st.title("🧾 Checkout")
+    st.title("Checkout")
     st.caption(
         "Review your products, choose delivery or collection, and submit your order."
     )

@@ -32,10 +32,10 @@ def render_customer_navigation() -> str:
     active_page = get_customer_page()
     labels = {
         "Dashboard": "Dashboard",
-        "Product Catalogue": "Browse products",
-        "Shopping Cart": "Review cart",
+        "Product Catalogue": "Products",
+        "Shopping Cart": "Cart",
         "Checkout": "Checkout",
-        "Order Tracking": "Track orders",
+        "Order Tracking": "Track",
     }
 
     columns = st.columns(len(CUSTOMER_PAGES))

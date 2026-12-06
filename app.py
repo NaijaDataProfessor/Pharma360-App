@@ -39,6 +39,8 @@ from modules.customer_cart import render_customer_cart
 from modules.customer_checkout import render_customer_checkout
 from modules.customer_order_tracking import render_customer_order_tracking
 from modules.customer_navigation import render_customer_navigation
+from modules.persistent_sessions import restore_portal_sessions
+from modules.brand import apply_brand_theme, render_brand_footer
 
 
 # ==========================================
@@ -52,26 +54,8 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-
-
-# ==========================================
-# UNIFIED PHARMA360 ENTRY POINT
-# ==========================================
-
-st.markdown(
-    """
-    <style>
-    .block-container { max-width: 1250px; padding-top: 2rem; }
-    .portal-card {
-        border: 1px solid rgba(128,128,128,.35);
-        border-radius: 16px;
-        padding: 1.4rem;
-        min-height: 210px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+restore_portal_sessions()
+apply_brand_theme()
 
 if "portal_mode" not in st.session_state:
     st.session_state["portal_mode"] = "home"
@@ -79,12 +63,18 @@ if "portal_mode" not in st.session_state:
 portal_mode = st.session_state["portal_mode"]
 
 if portal_mode == "home":
-    st.title("💊 Pharma360")
-    st.subheader("Your Pharmacy. Connected.")
-    st.caption(
-        "Pharmacy intelligence, online pharmacy services and order management."
-    )
-    st.divider()
+    hero_copy, hero_visual = st.columns([1.05, 0.95], gap="large")
+    with hero_copy:
+        st.markdown("""
+        <section class="pharma-hero">
+          <h1>Pharma360</h1>
+          <p>Trusted pharmacy care, simpler ordering, and connected business intelligence.</p>
+        </section>
+        """, unsafe_allow_html=True)
+    with hero_visual:
+        st.markdown('<div class="hero-image">', unsafe_allow_html=True)
+        st.image("assets/pharma360-pharmacist-hero.png", use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
 
     left, right = st.columns(2, gap="large")
 
@@ -92,7 +82,8 @@ if portal_mode == "home":
         st.markdown(
             """
             <div class="portal-card">
-                <h2>🛍️ Customer Portal</h2>
+                <div class="portal-icon">🛍️</div>
+                <h2>Customer Portal</h2>
                 <p>Browse products, place orders, manage your shopping cart
                 and track your pharmacy orders.</p>
             </div>
@@ -107,7 +98,8 @@ if portal_mode == "home":
         st.markdown(
             """
             <div class="portal-card">
-                <h2>🔐 Staff Portal</h2>
+                <div class="portal-icon">🔐</div>
+                <h2>Staff Portal</h2>
                 <p>Secure access for Administrators, Pharmacy Managers
                 and authorised pharmacy staff.</p>
             </div>
@@ -119,11 +111,11 @@ if portal_mode == "home":
             st.rerun()
 
     st.divider()
-    st.caption("Pharma360 | Pharmacy Intelligence Platform")
+    st.caption("A connected pharmacy platform for patients and pharmacy teams.")
 
 elif portal_mode == "customer":
-    st.title("💊 Pharma360 Customer Portal")
-    st.caption("Your pharmacy services and online access")
+    st.title("Pharma360 Customer Portal")
+    st.caption("Your pharmacy products, orders, and account in one place")
 
     top_left, top_right = st.columns([5, 1])
     with top_right:
@@ -218,7 +210,7 @@ elif portal_mode == "staff":
     )
 
     st.sidebar.divider()
-    st.sidebar.caption("Powered by Pharma360")
+    st.sidebar.caption("Powered by Waterside Tree Limited")
 
 
     # ==========================================
@@ -235,7 +227,7 @@ elif portal_mode == "staff":
 
     if page == "Executive Overview":
 
-        st.title("💊 Pharma360 Executive Overview")
+        st.title("Pharma360 Executive Overview")
 
         st.caption(
             "Pharmacy Business Performance | "
@@ -609,3 +601,5 @@ elif portal_mode == "staff":
     elif page == "Reports":
 
         render_reports(current_user)
+
+render_brand_footer()

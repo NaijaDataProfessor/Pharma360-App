@@ -11,6 +11,8 @@ from modules.customer_cart import render_customer_cart
 from modules.customer_checkout import render_customer_checkout
 from modules.customer_order_tracking import render_customer_order_tracking
 from modules.customer_navigation import render_customer_navigation
+from modules.persistent_sessions import restore_customer_session
+from modules.brand import apply_brand_theme, render_brand_footer
 
 
 st.set_page_config(
@@ -20,18 +22,8 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Customer-facing application styling.
-st.markdown(
-    """
-    <style>
-    .block-container {
-        max-width: 1100px;
-        padding-top: 2rem;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+restore_customer_session()
+apply_brand_theme()
 
 st.title("💊 Pharma360 Customer Portal")
 st.caption("Your pharmacy services and online access")
@@ -67,4 +59,4 @@ if customer_is_authenticated():
         render_customer_order_tracking(account)
 
 st.divider()
-st.caption("Pharma360 | Customer access")
+render_brand_footer()

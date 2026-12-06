@@ -86,8 +86,7 @@ def _format_naira(value):
 
 
 def render_customer_catalogue():
-
-    st.title("🛍️ Pharmacy Product Catalogue")
+    st.title("Pharmacy Product Catalogue")
 
     st.caption(
         "Browse products listed by the pharmacy. "

@@ -11,6 +11,7 @@ import streamlit as st
 from sqlalchemy import text
 
 from config.database import engine
+from modules.persistent_sessions import revoke_customer_session, start_customer_session
 
 
 # ---------------------------------------------------------------------
@@ -530,6 +531,10 @@ def customer_is_authenticated() -> bool:
 
 
 def customer_logout() -> None:
+    try:
+        revoke_customer_session()
+    except Exception:
+        pass
     st.session_state.pop("customer_account", None)
     st.session_state.pop("customer_portal_page", None)
 
@@ -635,6 +640,10 @@ def render_customer_portal_auth():
 
     with verify_tab:
         st.subheader("Verify your email address")
+        st.info(
+            "Can't find your verification email? Please check your Spam, Junk, "
+            "or Promotions folder before requesting support."
+        )
         with st.form("customer_email_verification_form"):
             verify_email = st.text_input(
                 "Registered email address",
@@ -669,6 +678,13 @@ def render_customer_portal_auth():
         if login_submitted:
             try:
                 customer = authenticate_customer(login_email, login_password)
+                try:
+                    start_customer_session(customer)
+                except Exception:
+                    st.warning(
+                        "Signed in for this browser session. Persistent sign-in "
+                        "will activate after the session migration is installed."
+                    )
                 st.session_state["customer_account"] = customer
                 st.success("Login successful.")
                 st.rerun()

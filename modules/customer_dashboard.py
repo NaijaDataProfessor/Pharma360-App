@@ -124,9 +124,9 @@ def render_customer_dashboard(customer_account: dict):
         if profile.get("whatsapp_number"):
             st.write(f"**WhatsApp:** {profile['whatsapp_number']}")
 
-        st.info(
-            "Product catalogue, shopping cart and online ordering are the next "
-            "development stage. They are not enabled yet."
+        st.caption(
+            "Use the navigation above to browse products, manage your cart, "
+            "place an order, or track existing orders."
         )
 
     except Exception as error:

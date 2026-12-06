@@ -6,6 +6,7 @@ import streamlit as st
 from sqlalchemy import text
 
 from config.database import engine
+from modules.persistent_sessions import revoke_staff_session, start_staff_session
 
 
 PASSWORD_ITERATIONS = 600_000
@@ -111,6 +112,10 @@ def is_authenticated() -> bool:
 
 def logout() -> None:
     """Clear the internal staff session."""
+    try:
+        revoke_staff_session()
+    except Exception:
+        pass
     st.session_state.pop("authenticated", None)
     st.session_state.pop("current_user", None)
     st.rerun()
@@ -118,7 +123,7 @@ def logout() -> None:
 
 def render_login() -> None:
     """Render the Pharma360 internal staff login screen."""
-    st.title("💊 Pharma360 Staff Login")
+    st.title("Pharma360 Staff Login")
     st.caption("Sign in with your staff username or registered email address.")
 
     with st.form("staff_login_form"):
@@ -130,6 +135,13 @@ def render_login() -> None:
         try:
             user = authenticate_user(username, password)
             if user:
+                try:
+                    start_staff_session(user)
+                except Exception:
+                    st.warning(
+                        "Signed in for this browser session. Persistent sign-in "
+                        "will activate after the session migration is installed."
+                    )
                 st.session_state["authenticated"] = True
                 st.session_state["current_user"] = user
                 st.success("Login successful.")
