@@ -11,6 +11,7 @@ from modules.authentication import (
 )
 
 from modules.customer_intelligence import render_customer_intelligence
+from modules.product_intelligence import render_product_intelligence
 from modules.sales_analytics import render_sales_analytics
 from modules.campaign_management import render_campaign_management
 from modules.contact_management import render_contact_management
@@ -223,6 +224,7 @@ elif portal_mode == "staff":
         "Customer Registration",
         "Order Management",
         "Sales Analytics",
+        "Product Intelligence",
         "Campaign Management",
         "Contact & Consent Management",
         "Reports"
@@ -240,6 +242,7 @@ elif portal_mode == "staff":
         "Customer Registration": "person_add",
         "Order Management": "inventory_2",
         "Sales Analytics": "query_stats",
+        "Product Intelligence": "analytics",
         "Campaign Management": "campaign",
         "Contact & Consent Management": "contacts",
         "Reports": "summarize",
@@ -607,6 +610,13 @@ elif portal_mode == "staff":
     elif page == "Sales Analytics":
 
         render_sales_analytics()
+
+    # ==========================================
+    # PRODUCT INTELLIGENCE
+    # ==========================================
+
+    elif page == "Product Intelligence":
+        render_product_intelligence()
 
 
     # ==========================================

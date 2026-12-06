@@ -1,8 +1,11 @@
 
+from datetime import date
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from config.database import engine
 
@@ -89,6 +92,391 @@ def get_segment_summary():
         ORDER BY total_customers DESC;
     """
     return pd.read_sql_query(query, engine)
+
+
+def get_customer_rfm_snapshot_bounds():
+    query = text("""
+        SELECT
+            MIN(order_date)::date AS min_date,
+            MAX(order_date)::date AS max_date
+        FROM public.sales_orders
+        WHERE LOWER(TRIM(COALESCE(order_status, ''))) = 'completed';
+    """)
+    with engine.connect() as connection:
+        return connection.execute(query).mappings().one()
+
+
+def get_customer_rfm_snapshots(start_date, end_date, interval):
+    period_steps = {
+        "Weekly": "1 week",
+        "Monthly": "1 month",
+        "Quarterly": "3 months",
+    }
+    if interval not in period_steps:
+        raise ValueError("RFM interval must be Weekly, Monthly, or Quarterly.")
+
+    query = text("""
+        WITH parameters AS (
+            SELECT
+                CAST(:start_date AS date) AS range_start,
+                CAST(:end_date AS date) AS range_end,
+                CAST(:period_step AS interval) AS period_step,
+                CAST(:interval AS text) AS interval_name
+        ),
+        period_bounds AS (
+            SELECT
+                CASE interval_name
+                    WHEN 'Weekly' THEN
+                        DATE_TRUNC('week', range_start)
+                    WHEN 'Monthly' THEN
+                        DATE_TRUNC('month', range_start)
+                    WHEN 'Quarterly' THEN
+                        DATE_TRUNC('quarter', range_start)
+                END AS first_period_start,
+                interval_name,
+                range_start,
+                range_end,
+                period_step
+            FROM parameters
+        ),
+        generated_period_ends AS (
+            SELECT
+                CASE period_bounds.interval_name
+                    WHEN 'Weekly' THEN
+                        (generated_period.period_start + INTERVAL '6 days')::date
+                    WHEN 'Monthly' THEN
+                        (
+                            generated_period.period_start
+                            + INTERVAL '1 month'
+                            - INTERVAL '1 day'
+                        )::date
+                    WHEN 'Quarterly' THEN
+                        (
+                            generated_period.period_start
+                            + INTERVAL '3 months'
+                            - INTERVAL '1 day'
+                        )::date
+                END AS period_end,
+                period_bounds.range_start,
+                period_bounds.range_end
+            FROM period_bounds
+            CROSS JOIN LATERAL GENERATE_SERIES(
+                period_bounds.first_period_start::timestamp,
+                period_bounds.range_end::timestamp,
+                period_bounds.period_step
+            ) AS generated_period(period_start)
+        ),
+        periods AS (
+            SELECT period_end
+            FROM generated_period_ends
+            WHERE period_end >= range_start
+              AND period_end <= range_end
+        ),
+        customer_metrics AS (
+            SELECT
+                periods.period_end,
+                customers.customer_id,
+                MAX(sales_orders.order_date)::date AS last_purchase_date,
+                periods.period_end - MAX(sales_orders.order_date)::date
+                    AS recency,
+                COUNT(DISTINCT sales_orders.order_id) AS frequency,
+                COALESCE(SUM(sales_orders.net_sales_ngn), 0) AS monetary
+            FROM periods
+            CROSS JOIN public.customers customers
+            LEFT JOIN public.sales_orders sales_orders
+                ON sales_orders.customer_id = customers.customer_id
+               AND LOWER(TRIM(COALESCE(sales_orders.order_status, '')))
+                    = 'completed'
+               AND sales_orders.order_date
+                    > periods.period_end - INTERVAL '12 months'
+               AND sales_orders.order_date <= periods.period_end
+            WHERE customers.registration_date IS NULL
+               OR customers.registration_date::date <= periods.period_end
+            GROUP BY periods.period_end, customers.customer_id
+        ),
+        active_customer_scores AS (
+            SELECT
+                period_end,
+                customer_id,
+                11 - NTILE(10) OVER (
+                    PARTITION BY period_end
+                    ORDER BY recency ASC, customer_id
+                ) AS r_score,
+                NTILE(10) OVER (
+                    PARTITION BY period_end
+                    ORDER BY frequency ASC, customer_id
+                ) AS f_score,
+                NTILE(10) OVER (
+                    PARTITION BY period_end
+                    ORDER BY monetary ASC, customer_id
+                ) AS m_score
+            FROM customer_metrics
+            WHERE last_purchase_date IS NOT NULL
+        ),
+        customer_segments AS (
+            SELECT
+                customer_metrics.period_end,
+                customer_metrics.customer_id,
+                customer_metrics.frequency,
+                customer_metrics.monetary,
+                CASE
+                    WHEN customer_metrics.last_purchase_date IS NULL
+                      OR customer_metrics.recency > 180
+                        THEN 'Inactive & Lost Customers'
+                    WHEN active_customer_scores.r_score >= 8
+                     AND active_customer_scores.f_score >= 8
+                     AND active_customer_scores.m_score >= 8
+                        THEN 'VIP & Priority Customers'
+                    WHEN active_customer_scores.r_score >= 6
+                     AND active_customer_scores.f_score >= 6
+                        THEN 'Regular & Loyal Customers'
+                    ELSE 'Refill & Retention Watchlist'
+                END AS customer_segment
+            FROM customer_metrics
+            LEFT JOIN active_customer_scores
+                ON active_customer_scores.period_end =
+                    customer_metrics.period_end
+               AND active_customer_scores.customer_id =
+                    customer_metrics.customer_id
+        )
+        SELECT
+            period_end,
+            customer_segment,
+            COUNT(*) AS total_customers,
+            SUM(monetary) AS rolling_12_month_revenue,
+            AVG(frequency) AS average_frequency,
+            AVG(monetary) AS average_customer_value
+        FROM customer_segments
+        GROUP BY period_end, customer_segment
+        ORDER BY period_end, customer_segment;
+    """)
+    return pd.read_sql_query(
+        query,
+        engine,
+        params={
+            "start_date": start_date,
+            "end_date": end_date,
+            "period_step": period_steps[interval],
+            "interval": interval,
+        },
+    )
+
+
+def _default_rfm_snapshot_dates(min_date, max_date):
+    first_month = pd.Timestamp(min_date).to_period("M")
+    latest_month = pd.Timestamp(max_date).to_period("M")
+    last_complete_month = pd.Timestamp(date.today()).to_period("M") - 1
+    end_month = min(latest_month, last_complete_month)
+    if end_month < first_month:
+        end_month = latest_month
+
+    start_month = max(first_month, end_month - 11)
+    start_date = max(min_date, start_month.start_time.date())
+    end_date = min(end_month.end_time.date(), date.today())
+    if end_date < start_date:
+        return min_date, max_date
+    return start_date, end_date
+
+
+def render_customer_rfm_trends():
+    st.subheader(":material/monitoring: Customer RFM Trends")
+    st.write(
+        "Track how customer segments change across weekly, monthly, or "
+        "quarterly snapshots."
+    )
+
+    try:
+        date_bounds = get_customer_rfm_snapshot_bounds()
+    except SQLAlchemyError as error:
+        st.error(f"Could not load customer RFM date bounds: {error}")
+        return
+
+    min_date = date_bounds["min_date"]
+    max_date = date_bounds["max_date"]
+    if min_date is None or max_date is None:
+        st.info("There are no completed sales orders to analyse yet.")
+        return
+
+    date_col, interval_col = st.columns([2, 1])
+    with date_col:
+        selected_dates = st.date_input(
+            "Snapshot date range",
+            value=_default_rfm_snapshot_dates(min_date, max_date),
+            max_value=date.today(),
+            key="customer_rfm_snapshot_dates",
+        )
+    with interval_col:
+        interval = st.radio(
+            "Snapshot interval",
+            options=["Weekly", "Monthly", "Quarterly"],
+            index=1,
+            horizontal=True,
+            key="customer_rfm_snapshot_interval",
+        )
+
+    if not isinstance(selected_dates, tuple) or len(selected_dates) != 2:
+        st.info("Select both a start date and an end date to view RFM trends.")
+        return
+
+    start_date, end_date = selected_dates
+    if start_date > end_date:
+        st.error("The start date must be on or before the end date.")
+        return
+
+    st.caption(
+        "Each point is scored at a completed week, month, or quarter end. "
+        "Frequency and monetary value use completed orders in the trailing "
+        "12 months; recency is measured in days as of that period end. The "
+        "existing customer directory and profile tabs remain unchanged."
+    )
+    st.caption(
+        "Customer registration dates are respected. Customers with no "
+        "completed order in the 12-month window, or whose last order was over "
+        "180 days before the snapshot, are classified as inactive."
+    )
+
+    try:
+        snapshots = get_customer_rfm_snapshots(
+            start_date,
+            end_date,
+            interval,
+        )
+    except SQLAlchemyError as error:
+        st.error(f"Could not calculate customer RFM snapshots: {error}")
+        return
+
+    if snapshots.empty:
+        st.info(
+            f"No complete {interval.lower()} period ends fall inside the "
+            "selected date range. Adjust the dates and try again."
+        )
+        return
+
+    snapshots["period_end"] = pd.to_datetime(snapshots["period_end"])
+    segment_order = [
+        "VIP & Priority Customers",
+        "Regular & Loyal Customers",
+        "Refill & Retention Watchlist",
+        "Inactive & Lost Customers",
+    ]
+    latest_period = snapshots["period_end"].max()
+    latest_snapshot = snapshots[snapshots["period_end"] == latest_period]
+    latest_counts = latest_snapshot.set_index("customer_segment")[
+        "total_customers"
+    ]
+    total_at_latest = int(latest_snapshot["total_customers"].sum())
+    inactive_at_latest = int(
+        latest_counts.get("Inactive & Lost Customers", 0)
+    )
+    vip_at_latest = int(latest_counts.get("VIP & Priority Customers", 0))
+
+    metric_cols = st.columns(4)
+    metric_cols[0].metric(
+        "Snapshot date",
+        latest_period.strftime("%d %b %Y"),
+    )
+    metric_cols[1].metric(
+        "Customers",
+        f"{total_at_latest:,}",
+    )
+    metric_cols[2].metric(
+        "VIP & priority",
+        f"{vip_at_latest:,}",
+    )
+    metric_cols[3].metric(
+        "Inactive & lost",
+        f"{inactive_at_latest:,}",
+    )
+
+    counts_by_period = snapshots.pivot(
+        index="period_end",
+        columns="customer_segment",
+        values="total_customers",
+    ).fillna(0).reindex(columns=segment_order, fill_value=0).reset_index()
+    counts_figure = px.area(
+        counts_by_period,
+        x="period_end",
+        y=segment_order,
+        title=f"Customer segment counts by {interval.lower()} snapshot",
+        labels={
+            "period_end": "Snapshot date",
+            "value": "Customers",
+            "variable": "Customer segment",
+        },
+        color_discrete_map={
+            "VIP & Priority Customers": "#168A72",
+            "Regular & Loyal Customers": "#3478B7",
+            "Refill & Retention Watchlist": "#D99A22",
+            "Inactive & Lost Customers": "#64748B",
+        },
+    )
+    counts_figure.update_layout(legend_title="Customer segment")
+    st.plotly_chart(counts_figure, width="stretch")
+
+    revenue_by_period = snapshots.pivot(
+        index="period_end",
+        columns="customer_segment",
+        values="rolling_12_month_revenue",
+    ).fillna(0).reindex(columns=segment_order, fill_value=0).reset_index()
+    revenue_figure = px.line(
+        revenue_by_period,
+        x="period_end",
+        y=segment_order,
+        markers=True,
+        title="Trailing 12-month revenue by customer segment",
+        labels={
+            "period_end": "Snapshot date",
+            "value": "Trailing 12-month revenue (₦)",
+            "variable": "Customer segment",
+        },
+        color_discrete_map={
+            "VIP & Priority Customers": "#168A72",
+            "Regular & Loyal Customers": "#3478B7",
+            "Refill & Retention Watchlist": "#D99A22",
+            "Inactive & Lost Customers": "#64748B",
+        },
+    )
+    revenue_figure.update_layout(legend_title="Customer segment")
+    st.plotly_chart(revenue_figure, width="stretch")
+
+    st.markdown("#### Latest snapshot segment detail")
+    latest_detail = (
+        latest_snapshot.drop(columns="period_end")
+        .set_index("customer_segment")
+        .reindex(segment_order, fill_value=0)
+        .reset_index()
+    )
+    st.dataframe(
+        latest_detail,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "customer_segment": st.column_config.TextColumn("Customer segment"),
+            "total_customers": st.column_config.NumberColumn(
+                "Customers",
+                format="%d",
+            ),
+            "rolling_12_month_revenue": st.column_config.NumberColumn(
+                "Trailing 12-month revenue (₦)",
+                format="₦%.2f",
+            ),
+            "average_frequency": st.column_config.NumberColumn(
+                "Average orders",
+                format="%.2f",
+            ),
+            "average_customer_value": st.column_config.NumberColumn(
+                "Average trailing 12-month value (₦)",
+                format="₦%.2f",
+            ),
+        },
+    )
+    st.download_button(
+        "Download RFM trend CSV",
+        data=snapshots.to_csv(index=False).encode("utf-8"),
+        file_name="customer_rfm_trends.csv",
+        mime="text/csv",
+        key="download_customer_rfm_trends",
+    )
 
 
 # --------------------------------------------------
@@ -180,11 +568,18 @@ def render_customer_intelligence():
     # NAVIGATION TABS
     # --------------------------------------------------
 
-    directory_tab, profile_tab, segment_tab, opportunity_tab = st.tabs([
+    (
+        directory_tab,
+        profile_tab,
+        segment_tab,
+        opportunity_tab,
+        rfm_trend_tab,
+    ) = st.tabs([
         "Customer Directory",
         "Customer Profiles",
         "Segment Analysis",
-        "Engagement Opportunities"
+        "Engagement Opportunities",
+        "RFM Trends",
     ])
 
     # ==================================================
@@ -593,6 +988,13 @@ def render_customer_intelligence():
             "Before any marketing campaign is sent, verify customer consent "
             "and applicable communication preferences."
         )
+
+    # ==================================================
+    # TAB 5: CUSTOMER RFM TRENDS
+    # ==================================================
+
+    with rfm_trend_tab:
+        render_customer_rfm_trends()
 
     st.divider()
 
