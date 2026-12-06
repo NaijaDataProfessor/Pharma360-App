@@ -141,9 +141,9 @@ def render_order_management(current_user):
         metrics = [
             ("Pending", "Pending"), ("Confirmed", "Confirmed"),
             ("Processing", "Processing"), ("Ready for Collection", "Ready"),
-            ("Dispatched", "Dispatched"),
+            ("Dispatched", "Dispatched"), ("Completed", "Completed"),
         ]
-        cols = st.columns(5)
+        cols = st.columns(len(metrics))
         for col, (status, label) in zip(cols, metrics):
             col.metric(label, f"{int(count_map.get(status, 0)):,}")
 
