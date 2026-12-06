@@ -6,9 +6,7 @@ from config.database import engine
 STATUS_TRANSITIONS = {
     "Pending": ["Confirmed", "Cancelled"],
     "Confirmed": ["Processing", "Cancelled"],
-    "Processing": ["Ready for Collection", "Dispatched", "Cancelled"],
-    "Ready for Collection": ["Collected"],
-    "Dispatched": ["Delivered"],
+    "Processing": ["Collected", "Delivered", "Cancelled"],
     "Delivered": ["Completed"],
     "Collected": ["Completed"],
     "Cancelled": [],
@@ -82,6 +80,20 @@ def _load_history(order_id):
         return pd.read_sql(query, conn, params={"order_id": order_id})
 
 
+def _next_statuses(current_status, fulfilment_method):
+    """Return only the valid next actions for the order's fulfilment method."""
+    options = list(STATUS_TRANSITIONS.get(current_status, []))
+    method = str(fulfilment_method or "").lower()
+
+    if "collect" in method:
+        return [status for status in options if status != "Delivered"]
+
+    if "deliver" in method:
+        return [status for status in options if status != "Collected"]
+
+    return options
+
+
 def _save_status(order_id, new_status, user_id, notes):
     # Lock, validate, update and audit in one transaction.
     with engine.begin() as conn:
@@ -100,9 +112,9 @@ def _save_status(order_id, new_status, user_id, notes):
             raise ValueError(f"Transition from '{old_status}' to '{new_status}' is not permitted.")
 
         method = str(order["fulfilment_method"] or "").lower()
-        if new_status in ("Ready for Collection", "Collected") and "collect" not in method:
+        if new_status == "Collected" and "collect" not in method:
             raise ValueError("This status is only valid for pharmacy collection orders.")
-        if new_status in ("Dispatched", "Delivered") and "deliver" not in method:
+        if new_status == "Delivered" and "deliver" not in method:
             raise ValueError("This status is only valid for delivery orders.")
 
         conn.execute(text("""
@@ -140,8 +152,7 @@ def render_order_management(current_user):
         count_map = dict(zip(counts["order_status"], counts["total_orders"]))
         metrics = [
             ("Pending", "Pending"), ("Confirmed", "Confirmed"),
-            ("Processing", "Processing"), ("Ready for Collection", "Ready"),
-            ("Dispatched", "Dispatched"), ("Completed", "Completed"),
+            ("Processing", "Processing"), ("Completed", "Completed"),
         ]
         cols = st.columns(len(metrics))
         for col, (status, label) in zip(cols, metrics):
@@ -153,8 +164,8 @@ def render_order_management(current_user):
         search = c1.text_input("Search", placeholder="Order ID, reference or customer ID")
         status_filter = c2.selectbox(
             "Order status",
-            ["All", "Pending", "Confirmed", "Processing", "Ready for Collection",
-             "Dispatched", "Delivered", "Collected", "Cancelled", "Completed"],
+            ["All", "Pending", "Confirmed", "Processing", "Delivered",
+             "Collected", "Cancelled", "Completed"],
         )
         fulfilment_filter = c3.selectbox(
             "Fulfilment", ["All", "Delivery", "Pharmacy Collection"]
@@ -218,7 +229,10 @@ def render_order_management(current_user):
             st.dataframe(item_view, use_container_width=True, hide_index=True)
 
         current = str(selected.get("order_status") or "").strip()
-        next_options = STATUS_TRANSITIONS.get(current, [])
+        next_options = _next_statuses(
+            current,
+            selected.get("fulfilment_method"),
+        )
         st.markdown("**Update order status**")
         if not next_options:
             st.info(f"This order is '{current}' and has no available status transitions.")
