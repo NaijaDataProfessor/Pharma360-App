@@ -356,10 +356,29 @@ def render_sales_analytics():
                 use_container_width=True,
                 hide_index=True
             )
+            product_export = products.copy()
+            product_export.insert(
+                0,
+                "Revenue trend interval",
+                granularity_label,
+            )
+            product_export.insert(
+                1,
+                "Reporting period start",
+                start_date.isoformat(),
+            )
+            product_export.insert(
+                2,
+                "Reporting period end",
+                end_date.isoformat(),
+            )
             st.download_button(
                 "Download Product Performance",
-                data=products.to_csv(index=False).encode("utf-8"),
-                file_name="pharma360_product_performance.csv",
+                data=product_export.to_csv(index=False).encode("utf-8"),
+                file_name=(
+                    f"sales_product_performance_{granularity_label.lower()}_"
+                    f"{start_date:%Y%m%d}_{end_date:%Y%m%d}.csv"
+                ),
                 mime="text/csv"
             )
         else:

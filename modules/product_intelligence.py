@@ -747,6 +747,9 @@ def render_product_intelligence():
         "product_profile": "Product summary",
         "recommendation": "Suggested action",
     })
+    export_data.insert(0, "Demand interval", interval)
+    export_data.insert(1, "Analysis start date", start_date.isoformat())
+    export_data.insert(2, "Analysis end date", end_date.isoformat())
     st.dataframe(
         filtered[display_columns],
         width="stretch",
@@ -791,9 +794,12 @@ def render_product_intelligence():
         },
     )
     st.download_button(
-        "Download product analysis CSV",
+        "Download Product Analysis",
         data=export_data.to_csv(index=False).encode("utf-8"),
-        file_name="product_intelligence.csv",
+        file_name=(
+            f"product_intelligence_{interval.lower()}_"
+            f"{start_date:%Y%m%d}_{end_date:%Y%m%d}.csv"
+        ),
         mime="text/csv",
         key="download_product_abc_xyz",
     )

@@ -113,7 +113,9 @@ def get_customer_rfm_snapshots(start_date, end_date, interval):
         "Quarterly": "3 months",
     }
     if interval not in period_steps:
-        raise ValueError("RFM interval must be Weekly, Monthly, or Quarterly.")
+        raise ValueError(
+            "Purchase trend interval must be Weekly, Monthly, or Quarterly."
+        )
 
     query = text("""
         WITH parameters AS (
@@ -279,16 +281,16 @@ def _default_rfm_snapshot_dates(min_date, max_date):
 
 
 def render_customer_rfm_trends():
-    st.subheader(":material/monitoring: Customer RFM Trends")
+    st.subheader(":material/monitoring: Customer Purchase Trends")
     st.write(
         "Track how customer segments change across weekly, monthly, or "
-        "quarterly snapshots."
+        "quarterly periods."
     )
 
     try:
         date_bounds = get_customer_rfm_snapshot_bounds()
     except SQLAlchemyError as error:
-        st.error(f"Could not load customer RFM date bounds: {error}")
+        st.error(f"Could not load customer purchase trend date bounds: {error}")
         return
 
     min_date = date_bounds["min_date"]
@@ -315,7 +317,9 @@ def render_customer_rfm_trends():
         )
 
     if not isinstance(selected_dates, tuple) or len(selected_dates) != 2:
-        st.info("Select both a start date and an end date to view RFM trends.")
+        st.info(
+            "Select both a start date and an end date to view purchase trends."
+        )
         return
 
     start_date, end_date = selected_dates
@@ -342,7 +346,7 @@ def render_customer_rfm_trends():
             interval,
         )
     except SQLAlchemyError as error:
-        st.error(f"Could not calculate customer RFM snapshots: {error}")
+        st.error(f"Could not calculate customer purchase trends: {error}")
         return
 
     if snapshots.empty:
@@ -470,10 +474,24 @@ def render_customer_rfm_trends():
             ),
         },
     )
+    trend_export = snapshots.rename(columns={
+        "period_end": "Period ending",
+        "customer_segment": "Customer group",
+        "total_customers": "Customers",
+        "rolling_12_month_revenue": "Trailing 12-month revenue (NGN)",
+        "average_frequency": "Average orders",
+        "average_customer_value": "Average trailing 12-month value (NGN)",
+    })
+    trend_export.insert(0, "Selected interval", interval)
+    trend_export.insert(1, "Selected start date", start_date.isoformat())
+    trend_export.insert(2, "Selected end date", end_date.isoformat())
     st.download_button(
-        "Download RFM trend CSV",
-        data=snapshots.to_csv(index=False).encode("utf-8"),
-        file_name="customer_rfm_trends.csv",
+        "Download Purchase Trends",
+        data=trend_export.to_csv(index=False).encode("utf-8"),
+        file_name=(
+            f"customer_purchase_trends_{interval.lower()}_"
+            f"{start_date:%Y%m%d}_{end_date:%Y%m%d}.csv"
+        ),
         mime="text/csv",
         key="download_customer_rfm_trends",
     )
@@ -488,7 +506,7 @@ def render_customer_intelligence():
     st.title(":material/psychology: Customer Intelligence")
     st.caption(
         "Understand customer behaviour, purchasing patterns, "
-        "RFM segments and engagement opportunities."
+        "customer groups and engagement opportunities."
     )
 
     st.markdown("""
@@ -579,7 +597,7 @@ def render_customer_intelligence():
         "Customer Profiles",
         "Segment Analysis",
         "Engagement Opportunities",
-        "RFM Trends",
+        "Purchase Trends",
     ])
 
     # ==================================================
@@ -655,6 +673,7 @@ def render_customer_intelligence():
             use_container_width=True,
             hide_index=True,
             column_config={
+                "rfm_score": st.column_config.TextColumn("Purchase score"),
                 "monetary": st.column_config.NumberColumn(
                     "Monetary Value (₦)",
                     format="₦%.2f"
@@ -672,7 +691,9 @@ def render_customer_intelligence():
 
         st.download_button(
             "Download Customer Directory",
-            data=filtered_customers.to_csv(index=False).encode("utf-8"),
+            data=filtered_customers.rename(
+                columns={"rfm_score": "Purchase Score"}
+            ).to_csv(index=False).encode("utf-8"),
             file_name="pharma360_customer_directory.csv",
             mime="text/csv"
         )
@@ -737,7 +758,7 @@ def render_customer_intelligence():
             )
 
             metric4.metric(
-                "RFM Score",
+                "Purchase Score",
                 str(customer["rfm_score"])
             )
 
@@ -769,18 +790,18 @@ def render_customer_intelligence():
                 )
 
             with right:
-                st.markdown("**RFM Classification**")
+                st.markdown("**Purchase Profile**")
 
                 st.write(
-                    f"R Score: {customer['r_score']}"
+                    f"Recent purchase score: {customer['r_score']}"
                 )
 
                 st.write(
-                    f"F Score: {customer['f_score']}"
+                    f"Purchase frequency score: {customer['f_score']}"
                 )
 
                 st.write(
-                    f"M Score: {customer['m_score']}"
+                    f"Purchase value score: {customer['m_score']}"
                 )
 
                 st.write(
@@ -953,26 +974,32 @@ def render_customer_intelligence():
 
                 if not segment_customers.empty:
 
+                    segment_export = segment_customers[
+                        [
+                            "customer_id",
+                            "customer_name",
+                            "recency",
+                            "frequency",
+                            "monetary",
+                            "rfm_score",
+                        ]
+                    ].rename(columns={
+                        "customer_id": "Customer ID",
+                        "customer_name": "Customer",
+                        "recency": "Days since last purchase",
+                        "frequency": "Orders",
+                        "monetary": "Purchase value (NGN)",
+                        "rfm_score": "Purchase Score",
+                    })
                     st.dataframe(
-                        segment_customers[
-                            [
-                                "customer_id",
-                                "customer_name",
-                                "recency",
-                                "frequency",
-                                "monetary",
-                                "rfm_score"
-                            ]
-                        ],
+                        segment_export,
                         use_container_width=True,
                         hide_index=True
                     )
 
                     st.download_button(
                         f"Download {segment_name} List",
-                        data=segment_customers.to_csv(
-                            index=False
-                        ).encode("utf-8"),
+                        data=segment_export.to_csv(index=False).encode("utf-8"),
                         file_name=(
                             segment_name.lower()
                             .replace(" ", "_")
@@ -990,7 +1017,7 @@ def render_customer_intelligence():
         )
 
     # ==================================================
-    # TAB 5: CUSTOMER RFM TRENDS
+    # TAB 5: CUSTOMER PURCHASE TRENDS
     # ==================================================
 
     with rfm_trend_tab:

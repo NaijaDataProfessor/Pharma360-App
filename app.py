@@ -219,12 +219,12 @@ elif portal_mode == "staff":
 
     navigation_options = [
         "Executive Overview",
+        "Sales Analytics",
         "Customer Intelligence",
+        "Product Intelligence",
         "Customer 360",
         "Customer Registration",
         "Order Management",
-        "Sales Analytics",
-        "Product Intelligence",
         "Campaign Management",
         "Contact & Consent Management",
         "Reports"

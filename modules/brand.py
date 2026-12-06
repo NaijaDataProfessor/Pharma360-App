@@ -62,6 +62,27 @@ def apply_brand_theme() -> None:
       background:var(--teal) !important; color:#FFFFFF !important; border-color:var(--teal) !important; }
     .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primary"]:hover {
       background:#05665C !important; color:#FFFFFF !important; border-color:#05665C !important; }
+    [data-testid="stDownloadButton"] > button {
+      min-height:44px !important; border-radius:10px !important;
+      background:#FFFFFF !important; color:#102A43 !important;
+      -webkit-text-fill-color:#102A43 !important; border:1.5px solid #52758E !important;
+      font-weight:800 !important; opacity:1 !important;
+      box-shadow:0 2px 6px rgba(16,42,67,.12) !important;
+    }
+    [data-testid="stDownloadButton"] > button:hover {
+      background:#E8F7F4 !important; color:#063B36 !important;
+      -webkit-text-fill-color:#063B36 !important; border-color:#087F72 !important;
+    }
+    [data-testid="stDownloadButton"] > button *,
+    [data-testid="stDownloadButton"] > button svg {
+      color:#102A43 !important; fill:#102A43 !important;
+      -webkit-text-fill-color:#102A43 !important; opacity:1 !important;
+    }
+    [data-testid="stDownloadButton"] > button:hover *,
+    [data-testid="stDownloadButton"] > button:hover svg {
+      color:#063B36 !important; fill:#063B36 !important;
+      -webkit-text-fill-color:#063B36 !important;
+    }
     [data-testid="stLinkButton"], a[data-testid="stLinkButton"] {
       min-height:44px !important; border-radius:10px !important; background:#087F72 !important;
       border:1.5px solid #087F72 !important; color:#FFFFFF !important; font-weight:750 !important;
