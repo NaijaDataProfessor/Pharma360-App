@@ -37,6 +37,13 @@ def render_customer_navigation() -> str:
         "Checkout": "Checkout",
         "Order Tracking": "Track",
     }
+    icons = {
+        "Dashboard": "space_dashboard",
+        "Product Catalogue": "medication",
+        "Shopping Cart": "shopping_cart",
+        "Checkout": "shopping_bag",
+        "Order Tracking": "local_shipping",
+    }
 
     columns = st.columns(len(CUSTOMER_PAGES))
     for column, page in zip(columns, CUSTOMER_PAGES):
@@ -46,6 +53,7 @@ def render_customer_navigation() -> str:
                 key=f"customer_navigation_{page}",
                 type="primary" if page == active_page else "secondary",
                 use_container_width=True,
+                icon=f":material/{icons[page]}:",
             ):
                 go_to_customer_page(page)
 

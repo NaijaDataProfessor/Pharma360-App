@@ -73,7 +73,7 @@ def render_customer_dashboard(customer_account: dict):
     """Render the authenticated customer's Pharma360 dashboard."""
     customer_id = customer_account["customer_id"]
 
-    st.title("Your Pharma360 Dashboard")
+    st.title(":material/space_dashboard: Your Pharma360 Dashboard")
     st.caption("Your pharmacy account at a glance.")
 
     try:
@@ -85,10 +85,10 @@ def render_customer_dashboard(customer_account: dict):
             return
 
         customer_name = profile.get("customer_name") or "Customer"
-        st.subheader(f"Welcome back, {customer_name} 👋")
+        st.subheader(f":material/waving_hand: Welcome back, {customer_name}")
         st.caption(f"Customer ID: {customer_id}")
         st.divider()
-        st.subheader("Your purchase summary")
+        st.subheader(":material/insights: Your purchase summary")
 
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Completed orders", f"{int(summary.get('total_orders') or 0):,}")
@@ -97,7 +97,7 @@ def render_customer_dashboard(customer_account: dict):
         col4.metric("Last purchase", _format_date(summary.get("last_purchase_date")))
 
         st.divider()
-        st.subheader("Recent orders")
+        st.subheader(":material/receipt_long: Recent orders")
 
         if recent_orders:
             display_rows = [{
@@ -114,7 +114,7 @@ def render_customer_dashboard(customer_account: dict):
             st.info("You do not have any order history yet. Your purchases will appear here.")
 
         st.divider()
-        st.subheader("Your account details")
+        st.subheader(":material/account_circle: Your account details")
         detail_col1, detail_col2 = st.columns(2)
         detail_col1.write(
             f"**Email:** {profile.get('email_address') or customer_account.get('email_address') or 'Not recorded'}"

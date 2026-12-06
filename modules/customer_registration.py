@@ -149,7 +149,7 @@ def register_customer(
 
 
 def render_customer_registration():
-    st.title("Customer Registration")
+    st.title(":material/person_add: Customer Registration")
     st.caption(
         "Register a new pharmacy customer and optionally capture contact details "
         "and channel-specific marketing permissions."
@@ -161,7 +161,7 @@ def render_customer_registration():
     )
 
     with st.form("customer_registration_form", clear_on_submit=False):
-        st.subheader("1. Customer information")
+        st.subheader(":material/account_circle: 1. Customer information")
 
         customer_name = st.text_input(
             "Customer name *",
@@ -189,7 +189,7 @@ def render_customer_registration():
             )
 
         st.divider()
-        st.subheader("2. Contact information")
+        st.subheader(":material/contacts: 2. Contact information")
         col3, col4 = st.columns(2)
         with col3:
             phone_number = st.text_input(
@@ -216,7 +216,7 @@ def render_customer_registration():
         )
 
         st.divider()
-        st.subheader("3. Marketing permissions")
+        st.subheader(":material/verified_user: 3. Marketing permissions")
         st.write(
             "Record a permission only when the customer has explicitly communicated "
             "their choice. Leave each channel as Not given otherwise."

@@ -367,7 +367,7 @@ def render_campaign_approval_queue():
 
 
 def render_campaign_management():
-    st.title("Campaign Management")
+    st.title(":material/campaign: Campaign Management")
     st.caption(
         "Create targeted campaigns using RFM segments and "
         "channel-specific customer consent."
@@ -400,7 +400,7 @@ def render_campaign_management():
         ])
 
     with create_tab:
-        st.subheader("1. Campaign Details")
+        st.subheader(":material/edit_note: 1. Campaign Details")
         campaign_name = st.text_input(
             "Campaign name",
             placeholder="e.g. December Customer Appreciation"
@@ -412,7 +412,7 @@ def render_campaign_management():
             channel = st.selectbox("Communication channel", CHANNELS)
 
         st.divider()
-        st.subheader("2. Audience Selection")
+        st.subheader(":material/groups: 2. Audience Selection")
         segment = st.selectbox("Customer segment", SEGMENTS)
 
         try:
@@ -445,7 +445,7 @@ def render_campaign_management():
         st.write(f"**Selected audience: {len(selected_customers):,} customers**")
 
         st.divider()
-        st.subheader("3. Message Content")
+        st.subheader(":material/description: 3. Message Content")
         subject = (
             st.text_input("Email subject")
             if channel == "Email" else None
@@ -458,7 +458,7 @@ def render_campaign_management():
         st.caption("This stage saves campaign content; it does not send messages.")
 
         st.divider()
-        st.subheader("4. Channel Consent Check")
+        st.subheader(":material/verified_user: 4. Channel Consent Check")
 
         if selected_customers.empty:
             audience_check = pd.DataFrame()
@@ -506,7 +506,7 @@ def render_campaign_management():
                     st.dataframe(reasons, use_container_width=True, hide_index=True)
 
         st.divider()
-        st.subheader("5. Save Campaign")
+        st.subheader(":material/save: 5. Save Campaign")
         st.warning(
             "Customers without active channel-specific consent or a valid "
             "contact address are excluded from the approval audience."
@@ -563,7 +563,7 @@ def render_campaign_management():
             render_campaign_approval_queue()
 
     with history_tab:
-        st.subheader("Campaign History")
+        st.subheader(":material/history: Campaign History")
         try:
             history = get_recent_campaigns()
             if history.empty:

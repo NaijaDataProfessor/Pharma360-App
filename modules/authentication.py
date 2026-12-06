@@ -123,13 +123,22 @@ def logout() -> None:
 
 def render_login() -> None:
     """Render the Pharma360 internal staff login screen."""
-    st.title("Pharma360 Staff Login")
-    st.caption("Sign in with your staff username or registered email address.")
+    login_col, photo_col = st.columns([1.15, 0.85], gap="large")
+    with login_col:
+        st.title(":material/lock: Pharma360 Staff Login")
+        st.caption("Sign in with your staff username or registered email address.")
 
-    with st.form("staff_login_form"):
-        username = st.text_input("Username or email address")
-        password = st.text_input("Password", type="password")
-        submitted = st.form_submit_button("Sign in", type="primary")
+        with st.form("staff_login_form"):
+            username = st.text_input("Username or email address")
+            password = st.text_input("Password", type="password")
+            submitted = st.form_submit_button("Sign in", type="primary")
+
+    with photo_col:
+        st.image(
+            "assets/pharmacist-at-work.jpg",
+            use_container_width=True,
+            caption="Pharmacy tools for everyday care",
+        )
 
     if submitted:
         try:

@@ -140,7 +140,7 @@ def _render_timeline(order_date, current_status, history):
 
 
 def render_customer_order_tracking(account):
-    st.title("📦 My Orders")
+    st.title(":material/local_shipping: My Orders")
     st.caption("View your orders and follow their progress.")
 
     customer_id = str(account.get("customer_id") or "").strip()
@@ -189,7 +189,7 @@ def render_customer_order_tracking(account):
     status = str(selected["order_status"] or "Unknown")
     st.divider()
 
-    st.subheader(f"Order {selected['order_reference']}")
+    st.subheader(f":material/receipt_long: Order {selected['order_reference']}")
     st.caption(
         STATUS_HELP.get(status, "Your order status is shown below.")
     )
@@ -226,7 +226,7 @@ def render_customer_order_tracking(account):
             )
 
     st.divider()
-    st.subheader("Items in this order")
+    st.subheader(":material/inventory_2: Items in this order")
     try:
         items = _get_order_items(selected_order_id, customer_id)
         if items.empty:

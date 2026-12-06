@@ -82,7 +82,11 @@ if portal_mode == "home":
         st.markdown(
             """
             <div class="portal-card">
-                <div class="portal-icon">🛍️</div>
+                <div class="portal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation">
+                        <path d="M7 7V6a5 5 0 0 1 10 0v1h3l1 14H3L4 7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Zm-2.2 2-1 10h12.4l-.7-10H17v3h-2V9H9v3H7V9h-.2Z"/>
+                    </svg>
+                </div>
                 <h2>Customer Portal</h2>
                 <p>Browse products, place orders, manage your shopping cart
                 and track your pharmacy orders.</p>
@@ -90,7 +94,12 @@ if portal_mode == "home":
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Continue as Customer", type="primary", use_container_width=True):
+        if st.button(
+            "Continue as Customer",
+            type="primary",
+            use_container_width=True,
+            icon=":material/person:",
+        ):
             st.session_state["portal_mode"] = "customer"
             st.rerun()
 
@@ -98,7 +107,11 @@ if portal_mode == "home":
         st.markdown(
             """
             <div class="portal-card">
-                <div class="portal-icon">🔐</div>
+                <div class="portal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="presentation">
+                        <path d="M12 2 4 5v6c0 5.2 3.4 9.5 8 11 4.6-1.5 8-5.8 8-11V5l-8-3Zm0 2.2 6 2.2V11c0 4-2.4 7.4-6 8.8-3.6-1.4-6-4.8-6-8.8V6.4l6-2.2Zm0 3.3a3 3 0 0 0-3 3v1H8v5h8v-5h-1v-1a3 3 0 0 0-3-3Zm-1 4v-1a1 1 0 1 1 2 0v1h-2Z"/>
+                    </svg>
+                </div>
                 <h2>Staff Portal</h2>
                 <p>Secure access for Administrators, Pharmacy Managers
                 and authorised pharmacy staff.</p>
@@ -106,7 +119,11 @@ if portal_mode == "home":
             """,
             unsafe_allow_html=True,
         )
-        if st.button("Continue as Staff", use_container_width=True):
+        if st.button(
+            "Continue as Staff",
+            use_container_width=True,
+            icon=":material/lock:",
+        ):
             st.session_state["portal_mode"] = "staff"
             st.rerun()
 
@@ -114,7 +131,7 @@ if portal_mode == "home":
     st.caption("A connected pharmacy platform for patients and pharmacy teams.")
 
 elif portal_mode == "customer":
-    st.title("Pharma360 Customer Portal")
+    st.title(":material/local_pharmacy: Pharma360 Customer Portal")
     st.caption("Your pharmacy products, orders, and account in one place")
 
     top_left, top_right = st.columns([5, 1])
@@ -126,7 +143,18 @@ elif portal_mode == "customer":
             st.rerun()
 
     st.divider()
-    render_customer_portal_auth()
+    if customer_is_authenticated():
+        render_customer_portal_auth()
+    else:
+        auth_col, photo_col = st.columns([1.65, 0.65], gap="large")
+        with auth_col:
+            render_customer_portal_auth()
+        with photo_col:
+            st.image(
+                "assets/pharmacist-consultation.jpg",
+                use_container_width=True,
+                caption="A pharmacist explains a medicine to a customer",
+            )
 
     if customer_is_authenticated():
         st.divider()
@@ -162,7 +190,7 @@ elif portal_mode == "staff":
     # BRANDING
     # ==========================================
 
-    st.sidebar.title("💊 Pharma360")
+    st.sidebar.title(":material/local_pharmacy: Pharma360")
     st.sidebar.caption("Pharmacy Intelligence Platform")
 
     # LOGGED-IN USER
@@ -204,9 +232,25 @@ elif portal_mode == "staff":
     if current_user["user_role"] == "Administrator":
         navigation_options.insert(1, "Staff Management")
 
+    navigation_icons = {
+        "Executive Overview": "monitoring",
+        "Staff Management": "manage_accounts",
+        "Customer Intelligence": "psychology",
+        "Customer 360": "person_search",
+        "Customer Registration": "person_add",
+        "Order Management": "inventory_2",
+        "Sales Analytics": "query_stats",
+        "Campaign Management": "campaign",
+        "Contact & Consent Management": "contacts",
+        "Reports": "summarize",
+    }
+
     page = st.sidebar.radio(
         "Navigation",
-        navigation_options
+        navigation_options,
+        format_func=lambda value: (
+            f":material/{navigation_icons[value]}: {value}"
+        ),
     )
 
     st.sidebar.divider()
@@ -227,7 +271,7 @@ elif portal_mode == "staff":
 
     if page == "Executive Overview":
 
-        st.title("Pharma360 Executive Overview")
+        st.title(":material/monitoring: Pharma360 Executive Overview")
 
         st.caption(
             "Pharmacy Business Performance | "
@@ -259,7 +303,7 @@ elif portal_mode == "staff":
             purchasing_customers = kpis.iloc[0]["purchasing_customers"]
             average_order_value = kpis.iloc[0]["average_order_value"]
 
-            st.subheader("Business Performance")
+            st.subheader(":material/insights: Business Performance")
 
             col1, col2, col3, col4 = st.columns(4)
 
@@ -289,7 +333,7 @@ elif portal_mode == "staff":
             # REVENUE TREND
             # ----------------------------------
 
-            st.subheader("Monthly Revenue Performance")
+            st.subheader(":material/trending_up: Monthly Revenue Performance")
 
             revenue_trend["sales_month"] = pd.to_datetime(
                 revenue_trend["sales_month"]
@@ -329,7 +373,7 @@ elif portal_mode == "staff":
             # CUSTOMER SEGMENT PERFORMANCE
             # ----------------------------------
 
-            st.subheader("Customer Intelligence")
+            st.subheader(":material/groups: Customer Intelligence")
 
             col1, col2 = st.columns(2)
 
@@ -409,7 +453,7 @@ elif portal_mode == "staff":
             # SALES CHANNEL PERFORMANCE
             # ----------------------------------
 
-            st.subheader("Sales Channel Performance")
+            st.subheader(":material/storefront: Sales Channel Performance")
 
             col1, col2 = st.columns(2)
 
@@ -481,7 +525,7 @@ elif portal_mode == "staff":
             # TOP 10 PRODUCTS
             # ----------------------------------
 
-            st.subheader("Top 10 Products by Revenue")
+            st.subheader(":material/medication: Top 10 Products by Revenue")
 
             product_display = product_data.copy()
 

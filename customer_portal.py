@@ -25,12 +25,23 @@ st.set_page_config(
 restore_customer_session()
 apply_brand_theme()
 
-st.title("💊 Pharma360 Customer Portal")
+st.title(":material/local_pharmacy: Pharma360 Customer Portal")
 st.caption("Your pharmacy services and online access")
 st.divider()
 
 # Customer authentication.
-render_customer_portal_auth()
+if customer_is_authenticated():
+    render_customer_portal_auth()
+else:
+    auth_col, photo_col = st.columns([1.65, 0.65], gap="large")
+    with auth_col:
+        render_customer_portal_auth()
+    with photo_col:
+        st.image(
+            "assets/pharmacist-consultation.jpg",
+            use_container_width=True,
+            caption="A pharmacist explains a medicine to a customer",
+        )
 
 # Show navigation only after successful login.
 if customer_is_authenticated():

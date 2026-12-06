@@ -140,7 +140,7 @@ def render_order_management(current_user):
         st.error("You do not have permission to access Order Management.")
         return
 
-    st.title("📦 Order Management")
+    st.title(":material/inventory_2: Order Management")
     st.caption("Review customer orders, manage fulfilment and record every status change.")
 
     try:
@@ -159,7 +159,7 @@ def render_order_management(current_user):
             col.metric(label, f"{int(count_map.get(status, 0)):,}")
 
         st.divider()
-        st.subheader("Find customer orders")
+        st.subheader(":material/search: Find customer orders")
         c1, c2, c3 = st.columns([2, 1, 1])
         search = c1.text_input("Search", placeholder="Order ID, reference or customer ID")
         status_filter = c2.selectbox(
@@ -192,7 +192,7 @@ def render_order_management(current_user):
         ], use_container_width=True, hide_index=True)
 
         st.divider()
-        st.subheader("Review and update an order")
+        st.subheader(":material/edit_note: Review and update an order")
         ids = orders["order_id"].astype(str).tolist()
         selected_id = st.selectbox("Select order", ids)
         selected = orders.loc[orders["order_id"].astype(str) == selected_id].iloc[0]
@@ -254,7 +254,7 @@ def render_order_management(current_user):
                         st.error(f"Unable to update order: {exc}")
 
         st.divider()
-        st.subheader("Order status history")
+        st.subheader(":material/history: Order status history")
         history = _load_history(selected_id)
         if history.empty:
             st.info("No status changes have been recorded for this order yet.")

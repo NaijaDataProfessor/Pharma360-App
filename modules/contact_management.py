@@ -140,7 +140,7 @@ def save_customer_contact_and_consent(
 
 
 def render_contact_management():
-    st.title("Contact & Consent Management")
+    st.title(":material/contacts: Contact & Consent Management")
     st.caption(
         "Maintain genuine customer contact details and record "
         "marketing permissions separately for each communication channel."
@@ -204,7 +204,7 @@ def render_contact_management():
     }
 
     st.divider()
-    st.subheader("1. Customer Contact Details")
+    st.subheader(":material/contact_page: 1. Customer Contact Details")
 
     with st.form(f"contact_form_{customer_id}"):
         phone_number = st.text_input(
@@ -235,7 +235,7 @@ def render_contact_management():
         )
 
         st.divider()
-        st.subheader("2. Marketing Consent")
+        st.subheader(":material/verified_user: 2. Marketing Consent")
 
         st.caption(
             "Record only the customer's actual choice. Choose 'Not given' "
@@ -325,7 +325,7 @@ def render_contact_management():
                 st.exception(error)
 
     st.divider()
-    st.subheader("3. Current Contact & Consent Record")
+    st.subheader(":material/fact_check: 3. Current Contact & Consent Record")
 
     contact_summary = get_customer_contact(customer_id)
     consent_summary = get_customer_consents(customer_id)

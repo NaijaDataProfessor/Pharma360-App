@@ -194,7 +194,7 @@ def reset_staff_password(user_id: int, new_password: str):
 
 
 def render_staff_management():
-    st.title("Staff Management")
+    st.title(":material/manage_accounts: Staff Management")
     st.caption(
         "Create and manage internal Pharma360 accounts. "
         "Only Administrators can access this module."
@@ -209,7 +209,7 @@ def render_staff_management():
     )
 
     with create_tab:
-        st.subheader("Create a new staff account")
+        st.subheader(":material/person_add: Create a new staff account")
         st.info(
             "This form can create Pharmacy Manager and Staff accounts only. "
             "Administrator accounts must be provisioned through the controlled setup process."
@@ -262,7 +262,7 @@ def render_staff_management():
                     st.exception(error)
 
     with accounts_tab:
-        st.subheader("Existing staff accounts")
+        st.subheader(":material/groups: Existing staff accounts")
         try:
             staff = get_staff_accounts()
             if staff.empty:
@@ -331,7 +331,7 @@ def render_staff_management():
             st.exception(error)
 
     with reset_tab:
-        st.subheader("Reset a staff password")
+        st.subheader(":material/lock_reset: Reset a staff password")
         st.warning(
             "The new password takes effect immediately. The selected user must use "
             "the new password at their next sign-in. Share it through a secure channel."

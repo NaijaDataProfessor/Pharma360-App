@@ -105,7 +105,21 @@ def apply_brand_theme() -> None:
     .portal-card h2 { margin-top:0; } .portal-card p { color:#243B53; line-height:1.55; font-weight:600; }
     .portal-icon { display:inline-flex; align-items:center; justify-content:center; width:46px;
       height:46px; background:var(--mint); border-radius:14px; font-size:1.45rem; margin-bottom:.7rem; }
+    .portal-icon svg { width:26px; height:26px; fill:var(--teal); }
     .hero-image img { border-radius:24px; border:1px solid var(--line); box-shadow:0 18px 45px rgba(16,42,67,.15); }
+    [data-testid="stImage"] img {
+      border-radius:18px;
+      border:1px solid var(--line);
+      box-shadow:0 12px 30px rgba(16,42,67,.1);
+      object-fit:cover;
+    }
+    [data-testid="stImage"] figcaption {
+      color:#486581 !important;
+      font-size:.88rem;
+      font-weight:650;
+      line-height:1.45;
+      text-align:center;
+    }
     .pharma-footer { border-top:1px solid var(--line); margin-top:3rem; padding-top:1.35rem;
       color:var(--muted); font-size:.88rem; }
     .pharma-footer strong { color:var(--ink); }

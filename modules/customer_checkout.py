@@ -363,7 +363,7 @@ def _render_order_confirmation(order):
     """Display the confirmation saved in the current customer session."""
     st.success("Your order has been submitted successfully.")
 
-    st.subheader("Order confirmation")
+    st.subheader(":material/task_alt: Order confirmation")
     st.markdown(f"### Order reference: `{order['order_reference']}`")
 
     col1, col2 = st.columns(2)
@@ -404,7 +404,7 @@ def _render_order_confirmation(order):
 
 def render_customer_checkout():
     """Render the customer checkout page."""
-    st.title("Checkout")
+    st.title(":material/shopping_bag: Checkout")
     st.caption(
         "Review your products, choose delivery or collection, and submit your order."
     )
@@ -441,7 +441,7 @@ def render_customer_checkout():
     total_quantity = sum(item["quantity"] for item in items)
 
     # Order review.
-    st.subheader("1. Review your order")
+    st.subheader(":material/receipt_long: 1. Review your order")
 
     for item in items:
         product_col, total_col = st.columns([3, 1])
@@ -455,7 +455,10 @@ def render_customer_checkout():
             )
 
             if item["prescription_required"]:
-                st.warning("Prescription required — pharmacist review needed.")
+                st.warning(
+                    "Prescription required — pharmacist review needed.",
+                    icon=":material/medical_services:",
+                )
 
         with total_col:
             st.markdown(f"**{_money(item['line_total'])}**")
@@ -479,7 +482,7 @@ def render_customer_checkout():
         return
 
     
-    st.subheader("2. Choose fulfilment")
+    st.subheader(":material/local_shipping: 2. Choose fulfilment")
 
     # Keep fulfilment selection OUTSIDE the form.
     # This allows Streamlit to rerun immediately when the customer changes it.
@@ -542,7 +545,7 @@ def render_customer_checkout():
             placeholder="Any information the pharmacy should know",
         )
 
-        st.subheader("3. Confirm your order")
+        st.subheader(":material/check_circle: 3. Confirm your order")
 
         st.caption(
             "By submitting, you confirm that the products and quantities are correct. "

@@ -97,7 +97,7 @@ def get_segment_summary():
 
 def render_customer_intelligence():
 
-    st.title("Customer Intelligence")
+    st.title(":material/psychology: Customer Intelligence")
     st.caption(
         "Understand customer behaviour, purchasing patterns, "
         "RFM segments and engagement opportunities."
@@ -193,7 +193,7 @@ def render_customer_intelligence():
 
     with directory_tab:
 
-        st.subheader("Customer Directory")
+        st.subheader(":material/groups: Customer Directory")
 
         search_col, segment_col = st.columns([2, 1])
 
@@ -288,7 +288,7 @@ def render_customer_intelligence():
 
     with profile_tab:
 
-        st.subheader("Individual Customer Profile")
+        st.subheader(":material/account_circle: Individual Customer Profile")
 
         customer_options = customers[
             ["customer_id", "customer_name"]
@@ -435,7 +435,7 @@ def render_customer_intelligence():
 
     with segment_tab:
 
-        st.subheader("Customer Segment Analysis")
+        st.subheader(":material/pie_chart: Customer Segment Analysis")
 
         segment_col1, segment_col2 = st.columns(2)
 
@@ -514,7 +514,7 @@ def render_customer_intelligence():
 
     with opportunity_tab:
 
-        st.subheader("Customer Engagement Opportunities")
+        st.subheader(":material/volunteer_activism: Customer Engagement Opportunities")
 
         st.write(
             "Identify customer groups that may benefit from "

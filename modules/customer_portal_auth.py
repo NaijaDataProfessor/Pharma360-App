@@ -544,7 +544,7 @@ def customer_logout() -> None:
 # ---------------------------------------------------------------------
 
 def render_customer_portal_auth():
-    st.title("Pharma360 Customer Portal")
+    st.subheader(":material/login: Sign in or create your account")
     st.caption("Create an account or sign in to access your pharmacy services.")
 
     if customer_is_authenticated():
@@ -556,19 +556,19 @@ def render_customer_portal_auth():
         return
 
     new_tab, existing_tab, verify_tab, login_tab = st.tabs(
-        ["New customer", "Existing customer", "Verify email", "Customer login"]
+        ["New account", "Existing ID", "Verify email", "Sign in"]
     )
 
     with new_tab:
-        st.subheader("Create a new customer account")
+        st.subheader(":material/person_add: Create a new customer account")
         st.info(
             "New customers can register directly. Your account becomes active "
             "automatically after email verification."
         )
         with st.form("new_customer_registration_form"):
-            full_name = st.text_input("Full name", required=True)
-            new_email = st.text_input("Email address", key="new_customer_email", required=True)
-            phone = st.text_input("Phone number", required=True)
+            full_name = st.text_input("Full name *")
+            new_email = st.text_input("Email address *", key="new_customer_email")
+            phone = st.text_input("Phone number *")
             area = st.text_input("Area / neighbourhood (optional)")
             new_password = st.text_input(
                 "Create password", type="password",
@@ -582,7 +582,9 @@ def render_customer_portal_auth():
             )
 
         if new_submitted:
-            if new_password != confirm_new_password:
+            if not full_name.strip() or not new_email.strip() or not phone.strip():
+                st.error("Enter your full name, email address, and phone number.")
+            elif new_password != confirm_new_password:
                 st.error("The passwords do not match.")
             else:
                 try:
@@ -601,7 +603,7 @@ def render_customer_portal_auth():
                     st.error(str(error))
 
     with existing_tab:
-        st.subheader("Register an existing pharmacy customer")
+        st.subheader(":material/verified_user: Register an existing pharmacy customer")
         st.info(
             "Use this option if you already have a Pharma360 Customer ID "
             "and your email is recorded by the pharmacy."
@@ -639,7 +641,7 @@ def render_customer_portal_auth():
                     st.error(str(error))
 
     with verify_tab:
-        st.subheader("Verify your email address")
+        st.subheader(":material/mark_email_read: Verify your email address")
         st.info(
             "Can't find your verification email? Please check your Spam, Junk, "
             "or Promotions folder before requesting support."
@@ -667,7 +669,7 @@ def render_customer_portal_auth():
                 st.error(str(error))
 
     with login_tab:
-        st.subheader("Customer login")
+        st.subheader(":material/login: Customer login")
         with st.form("customer_login_form"):
             login_email = st.text_input("Email address", key="customer_login_email")
             login_password = st.text_input(

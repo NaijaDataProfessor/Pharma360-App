@@ -86,12 +86,19 @@ def _format_naira(value):
 
 
 def render_customer_catalogue():
-    st.title("Pharmacy Product Catalogue")
-
-    st.caption(
-        "Browse products listed by the pharmacy. "
-        "Prices are displayed in Nigerian naira."
-    )
+    intro_col, photo_col = st.columns([1.25, 0.75], gap="large")
+    with intro_col:
+        st.title(":material/medication: Pharmacy Product Catalogue")
+        st.caption(
+            "Browse products listed by the pharmacy. "
+            "Prices are displayed in Nigerian naira."
+        )
+    with photo_col:
+        st.image(
+            "assets/pharmacist-at-work.jpg",
+            use_container_width=True,
+            caption="Browse products with clear details and guidance",
+        )
 
     try:
 
@@ -183,7 +190,8 @@ def render_customer_catalogue():
                     if product["prescription_required"]:
 
                         st.warning(
-                            "Prescription required"
+                            "Prescription required",
+                            icon=":material/medical_services:",
                         )
 
                     else:
@@ -194,9 +202,10 @@ def render_customer_catalogue():
 
                     # ADD TO CART BUTTON
                     if st.button(
-                        "🛒 Add to Cart",
+                        "Add to Cart",
                         key=f"add_to_cart_{product['product_id']}",
-                        use_container_width=True
+                        use_container_width=True,
+                        icon=":material/add_shopping_cart:",
                     ):
 
                         add_product_to_cart(

@@ -91,7 +91,7 @@ def get_cart_products():
 
 def render_customer_cart():
     """Display and manage the current session's shopping cart."""
-    st.title("🛒 Your Shopping Cart")
+    st.title(":material/shopping_cart: Your Shopping Cart")
     st.caption("Review products and quantities before proceeding.")
 
     try:
@@ -102,7 +102,10 @@ def render_customer_cart():
         return
 
     if not items:
-        st.info("Your cart is empty. Visit the Product Catalogue to add products.")
+        st.info(
+            "Your cart is empty. Visit the Product Catalogue to add products.",
+            icon=":material/add_shopping_cart:",
+        )
         return
 
     updated_cart = dict(st.session_state.get("customer_cart", {}))
@@ -130,7 +133,10 @@ def render_customer_cart():
                 st.write(f"Line total: ₦{line_total:,.2f}")
 
             if item["prescription_required"]:
-                st.warning("Prescription required — pharmacist review will be needed.")
+                st.warning(
+                    "Prescription required — pharmacist review will be needed.",
+                    icon=":material/medical_services:",
+                )
                 prescription_items.append(item["product_name"])
 
             qty_col, update_col, remove_col = st.columns([1, 1, 1])
@@ -168,7 +174,7 @@ def render_customer_cart():
                     st.rerun()
 
     st.divider()
-    st.subheader("Cart summary")
+    st.subheader(":material/receipt_long: Cart summary")
     st.metric("Cart subtotal", f"₦{grand_total:,.2f}")
     st.caption(f"{len(items)} distinct product(s) in your cart.")
 

@@ -142,7 +142,7 @@ def format_naira(value):
 
 
 def render_sales_analytics():
-    st.title("Sales Analytics")
+    st.title(":material/query_stats: Sales Analytics")
     st.caption(
         "Analyse pharmacy revenue, order activity, sales channels "
         "and product performance."
@@ -211,7 +211,7 @@ def render_sales_analytics():
         kpi = kpis.iloc[0]
 
         st.divider()
-        st.subheader("Sales Performance")
+        st.subheader(":material/insights: Sales Performance")
 
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Total Revenue", format_naira(kpi["total_revenue"]))
@@ -231,7 +231,7 @@ def render_sales_analytics():
         )
 
         st.divider()
-        st.subheader("Revenue Trend")
+        st.subheader(":material/trending_up: Revenue Trend")
 
         if not trend.empty:
             trend["sales_period"] = pd.to_datetime(trend["sales_period"])
@@ -260,7 +260,7 @@ def render_sales_analytics():
             st.info("No revenue trend data is available for this period.")
 
         st.divider()
-        st.subheader("Sales Channel Performance")
+        st.subheader(":material/storefront: Sales Channel Performance")
 
         channel_col, channel_table_col = st.columns([1.2, 1])
 
@@ -303,7 +303,7 @@ def render_sales_analytics():
                 )
 
         st.divider()
-        st.subheader("Product Category Performance")
+        st.subheader(":material/category: Product Category Performance")
 
         if not categories.empty:
             category_chart = px.bar(
@@ -339,7 +339,7 @@ def render_sales_analytics():
             st.info("No product category data is available.")
 
         st.divider()
-        st.subheader("Top Products by Revenue")
+        st.subheader(":material/medication: Top Products by Revenue")
 
         if not products.empty:
             product_display = products.copy()

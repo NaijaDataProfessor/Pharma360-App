@@ -95,7 +95,7 @@ def _load_operational_reports(params):
 
 
 def _render_operational_reports(params):
-    st.subheader("Operational order reporting")
+    st.subheader(":material/assignment: Operational order reporting")
     st.caption(
         "This staff view contains order volumes and fulfilment activity. "
         "It does not display revenue, profit or customer intelligence."
@@ -284,7 +284,7 @@ def _excel_download(reports):
 
 
 def _render_full_reports(params):
-    st.subheader("Executive and business intelligence reports")
+    st.subheader(":material/insights: Executive and business intelligence reports")
     st.caption(
         "Revenue metrics include completed orders only. Pending and cancelled "
         "customer orders are excluded from recognised revenue."
@@ -305,7 +305,7 @@ def _render_full_reports(params):
     col7.metric("Cancelled orders", f"{int(kpis['cancelled_orders']):,}")
 
     st.divider()
-    st.subheader("Revenue performance")
+    st.subheader(":material/trending_up: Revenue performance")
 
     monthly = reports["monthly"]
     if monthly.empty:
@@ -359,7 +359,7 @@ def _render_full_reports(params):
             )
             st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("Top 10 products by completed revenue")
+    st.subheader(":material/medication: Top 10 products by completed revenue")
     products = reports["products"].copy()
     if products.empty:
         st.info("No completed product sales were found for this period.")
@@ -370,7 +370,7 @@ def _render_full_reports(params):
         ].apply(_format_naira)
         st.dataframe(display_products, use_container_width=True, hide_index=True)
 
-    st.subheader("Report exports")
+    st.subheader(":material/download: Report exports")
     export_col1, export_col2 = st.columns(2)
 
     with export_col1:
@@ -406,7 +406,7 @@ def render_reports(current_user):
         st.error("You do not have permission to access reporting.")
         st.stop()
 
-    st.title("📊 Pharma360 Reports")
+    st.title(":material/description: Pharma360 Reports")
     st.caption(f"Reporting access: {current_user.get('user_role', 'Unknown role')}")
 
     date_params = _date_filter()

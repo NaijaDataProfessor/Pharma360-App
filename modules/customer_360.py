@@ -210,7 +210,7 @@ def _display_rfm_value(rfm, candidates, default="—"):
 # ---------------------------------------------------------------------
 
 def render_customer_360():
-    st.title("Customer 360")
+    st.title(":material/person_search: Customer 360")
     st.caption(
         "A unified view of customer identity, purchasing behaviour, "
         "RFM intelligence, contact permissions and campaign engagement."
@@ -263,7 +263,7 @@ def render_customer_360():
         )
         st.metric("Customer segment", str(segment))
 
-    st.subheader("Customer performance")
+    st.subheader(":material/insights: Customer performance")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Lifetime revenue", _format_currency(summary.get("lifetime_revenue_ngn", 0)))
     c2.metric("Completed orders", f"{int(summary.get('total_orders') or 0):,}")

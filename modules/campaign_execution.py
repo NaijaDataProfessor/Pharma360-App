@@ -234,7 +234,7 @@ def get_run_delivery_summary(run_id):
 
 
 def render_campaign_execution():
-    st.title("Campaign Execution & Delivery Tracking")
+    st.title(":material/send_and_archive: Campaign Execution & Delivery Tracking")
     st.caption(
         "Prepare approved campaigns for dispatch and monitor provider-confirmed "
         "delivery events."
@@ -246,7 +246,7 @@ def render_campaign_execution():
     queue_tab, runs_tab = st.tabs(["Execution Queue", "Execution & Delivery History"])
 
     with queue_tab:
-        st.subheader("Approved campaigns")
+        st.subheader(":material/approval: Approved campaigns")
         st.info(
             "Preparing a campaign rechecks consent and contact details and moves "
             "it to Ready to Send. It does not send messages."
@@ -297,7 +297,7 @@ def render_campaign_execution():
                             st.error(f"Campaign was not prepared: {error}")
 
     with runs_tab:
-        st.subheader("Execution history")
+        st.subheader(":material/history: Execution history")
         try:
             runs = get_execution_runs()
             if runs.empty:
