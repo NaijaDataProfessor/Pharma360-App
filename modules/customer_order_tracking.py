@@ -14,7 +14,7 @@ STATUS_HELP = {
     "Delivered": "Your order has been delivered.",
     "Collected": "Your order has been collected from the pharmacy.",
     "Cancelled": "This order has been cancelled.",
-    "Completed": "This historical order is marked as completed.",
+    "Completed": "Your order and transaction have been completed. Thank you for choosing Pharma360.",
 }
 
 
@@ -129,7 +129,9 @@ def _render_timeline(order_date, current_status, history):
             if pd.notna(when) else "Timestamp not available"
         )
         is_latest = index == len(events) - 1
-        icon = "🟢" if is_latest else "✓"
+        icon = "✅" if event["status"] == "Completed" else (
+            "🟢" if is_latest else "✓"
+        )
         st.markdown(
             f"{icon} **{event['status']}**  \n"
             f"<small>{when_text} · {event['description']}</small>",
@@ -193,7 +195,10 @@ def render_customer_order_tracking(account):
     )
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Current status", status)
+    c1.metric(
+        "Current status",
+        "✅ Completed" if status == "Completed" else status,
+    )
     c2.metric("Order total", _money(selected["net_sales_ngn"]))
     c3.metric("Total items", int(selected["total_items_quantity"] or 0))
 

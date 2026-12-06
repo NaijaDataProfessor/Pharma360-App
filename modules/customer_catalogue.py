@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from config.database import engine
 from modules.customer_cart import add_product_to_cart
+from modules.customer_navigation import go_to_customer_page
 
 
 def get_catalogue_categories():
@@ -202,6 +203,20 @@ def render_customer_catalogue():
                         add_product_to_cart(
                             product["product_id"]
                         )
+
+        st.divider()
+
+        cart_count = sum(
+            int(quantity or 0)
+            for quantity in st.session_state.get("customer_cart", {}).values()
+        )
+        if st.button(
+            f"Review cart ({cart_count})",
+            type="primary",
+            disabled=cart_count == 0,
+            use_container_width=True,
+        ):
+            go_to_customer_page("Shopping Cart")
 
         st.divider()
 

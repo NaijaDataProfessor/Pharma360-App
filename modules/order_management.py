@@ -9,8 +9,8 @@ STATUS_TRANSITIONS = {
     "Processing": ["Ready for Collection", "Dispatched", "Cancelled"],
     "Ready for Collection": ["Collected"],
     "Dispatched": ["Delivered"],
-    "Delivered": [],
-    "Collected": [],
+    "Delivered": ["Completed"],
+    "Collected": ["Completed"],
     "Cancelled": [],
     "Completed": [],
 }

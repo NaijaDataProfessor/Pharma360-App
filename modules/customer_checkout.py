@@ -3,6 +3,7 @@ from sqlalchemy import bindparam, text
 
 from config.database import engine
 from modules.customer_cart import get_cart_products
+from modules.customer_navigation import go_to_customer_page
 
 
 def _money(value):
@@ -102,6 +103,13 @@ def _load_active_locations():
         ).mappings().all()
 
     return [dict(row) for row in rows]
+
+
+def _format_collection_location(location):
+    """Create a clear customer-facing label while retaining the branch ID."""
+    name = str(location.get("location_name") or "Pharmacy branch").strip()
+    address = str(location.get("location_address") or "").strip()
+    return f"{name} - {address}" if address else name
 
 
 def _create_order(
@@ -380,9 +388,18 @@ def _render_order_confirmation(order):
         "completed through this checkout."
     )
 
-    if st.button("Start a new order", use_container_width=True):
-        st.session_state.pop("last_customer_order", None)
-        st.rerun()
+    track_col, new_order_col = st.columns(2)
+    with track_col:
+        if st.button(
+            "Track this order",
+            type="primary",
+            use_container_width=True,
+        ):
+            go_to_customer_page("Order Tracking")
+    with new_order_col:
+        if st.button("Start a new order", use_container_width=True):
+            st.session_state.pop("last_customer_order", None)
+            go_to_customer_page("Product Catalogue")
 
 
 def render_customer_checkout():
@@ -484,7 +501,6 @@ def render_customer_checkout():
         delivery_area = ""
         delivery_address = ""
         collection_location_id = None
-        selected_location_name = None
 
         if fulfilment_method == "Home Delivery":
 
@@ -503,27 +519,16 @@ def render_customer_checkout():
         else:
 
             if locations:
-                location_labels = {
-                    (
-                        f"{location['location_name']} - "
-                        f"{location['location_address']}"
-                        if location.get("location_address")
-                        else location["location_name"]
-                    ): location["location_id"]
-                    for location in locations
+                locations_by_id = {
+                    location["location_id"]: location for location in locations
                 }
-
-                selected_label = st.selectbox(
+                collection_location_id = st.selectbox(
                     "Select pharmacy collection branch",
-                    options=list(location_labels.keys()),
-                )
-
-                collection_location_id = location_labels[selected_label]
-
-                selected_location_name = next(
-                    location["location_name"]
-                    for location in locations
-                    if location["location_id"] == collection_location_id
+                    options=list(locations_by_id),
+                    format_func=lambda location_id: _format_collection_location(
+                        locations_by_id[location_id]
+                    ),
+                    help="Choose the branch where you will collect this order.",
                 )
 
             else:

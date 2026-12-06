@@ -2,6 +2,7 @@ import streamlit as st
 from sqlalchemy import bindparam, text
 
 from config.database import engine
+from modules.customer_navigation import go_to_customer_page
 
 
 def _get_active_product(product_id: str):
@@ -182,6 +183,15 @@ def render_customer_cart():
         "and no order or payment has been created."
     )
 
-    if st.button("Clear cart", type="secondary"):
-        st.session_state["customer_cart"] = {}
-        st.rerun()
+    clear_col, checkout_col = st.columns(2)
+    with clear_col:
+        if st.button("Clear cart", type="secondary", use_container_width=True):
+            st.session_state["customer_cart"] = {}
+            st.rerun()
+    with checkout_col:
+        if st.button(
+            "Proceed to checkout",
+            type="primary",
+            use_container_width=True,
+        ):
+            go_to_customer_page("Checkout")

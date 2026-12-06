@@ -10,6 +10,7 @@ from modules.customer_catalogue import render_customer_catalogue
 from modules.customer_cart import render_customer_cart
 from modules.customer_checkout import render_customer_checkout
 from modules.customer_order_tracking import render_customer_order_tracking
+from modules.customer_navigation import render_customer_navigation
 
 
 st.set_page_config(
@@ -44,19 +45,7 @@ if customer_is_authenticated():
 
     st.divider()
 
-    selected_page = st.radio(
-        "Customer Navigation",
-        [
-            "Dashboard",
-            "Product Catalogue",
-            "Shopping Cart",
-            "Checkout",
-            "Order Tracking",
-        ],
-        horizontal=True,
-        label_visibility="collapsed",
-        key="customer_navigation",
-    )
+    selected_page = render_customer_navigation()
 
     st.divider()
 
